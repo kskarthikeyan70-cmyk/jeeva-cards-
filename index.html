@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ta">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#4b071d">
+<title>JEEVA CARDS | Wedding Studio</title>
+<style>
+:root{--wine:#4b071d;--wine2:#74102d;--gold:#e8bd61;--cream:#fff8e9;--ink:#35111d}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Noto Sans Tamil",sans-serif;background:#fffaf1;color:var(--ink)}
+header{background:linear-gradient(120deg,#310414,#74102d);color:var(--gold);padding:18px 5%;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;border-bottom:3px solid var(--gold)}
+.brand{font: bold  clamp(25px,4vw,42px) Georgia,serif;letter-spacing:2px}.tag{font-size:14px;color:#fff1cf}
+nav a{color:#fff1cf;text-decoration:none;margin:0 10px;font-size:14px}
+.hero{padding:64px 5%;background:radial-gradient(circle at 80% 30%,#a94c32,#4b071d 62%);color:white;text-align:center}
+.hero h1{font: bold clamp(34px,6vw,66px) Georgia,serif;color:var(--gold);margin:0 0 12px}
+.hero p{max-width:760px;margin:12px auto 24px;font-size:18px;line-height:1.8}
+.btn{display:inline-block;background:linear-gradient(#ffe7a0,#d99b32);color:#3b101b;border:0;border-radius:30px;padding:13px 24px;font-weight:800;text-decoration:none;cursor:pointer}
+section{padding:46px 5%;max-width:1200px;margin:auto}.section-title{text-align:center;color:var(--wine);font: bold 32px Georgia,serif;margin:0 0 10px}.sub{text-align:center;margin:0 auto 28px;color:#6d4c53}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}
+.card{background:white;border:1px solid #ead5a6;border-radius:18px;overflow:hidden;box-shadow:0 8px 24px #4b071d12}
+.art{height:160px;display:grid;place-items:center;color:var(--gold);font: bold 26px Georgia,serif;text-align:center;padding:20px;background:linear-gradient(135deg,#3b071a,#9b3d37)}
+.art.temple{background:linear-gradient(135deg,#542014,#c17b38)}.art.palace{background:linear-gradient(135deg,#2b1745,#b17b48)}.art.cinema{background:linear-gradient(135deg,#162b42,#9b5266)}
+.card-body{padding:18px}.card h3{margin:0 0 8px;color:var(--wine)}.card p{margin:0 0 14px;color:#765b60;font-size:14px;line-height:1.6}
+.builder{background:#f8efdf;border-radius:22px;padding:26px;display:grid;grid-template-columns:1fr 1fr;gap:24px}
+form{display:grid;gap:12px}label{font-weight:700;font-size:14px}input,select{width:100%;padding:12px;border:1px solid #d7bd91;border-radius:10px;background:#fff;font:inherit}
+.preview{background:linear-gradient(145deg,#4b071d,#8b2941);color:#fff4d7;border:5px double var(--gold);border-radius:18px;min-height:350px;padding:25px;text-align:center;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.preview h3{font: bold 28px Georgia,serif;color:var(--gold);margin:8px}.preview .names{font: bold 25px Georgia,serif;margin:10px}.preview img{width:100px;height:100px;object-fit:cover;border-radius:50%;border:3px solid var(--gold);margin:8px}
+.note{font-size:13px;color:#765b60;line-height:1.6}.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;text-align:center}.feature{background:white;border:1px solid #ead5a6;border-radius:14px;padding:18px;color:var(--wine);font-weight:700}
+footer{background:#310414;color:#f7dfac;text-align:center;padding:26px}
+@media(max-width:760px){.builder{grid-template-columns:1fr}.hero{padding:48px 5%}nav{width:100%}nav a{margin:0 8px 0 0}}
+</style>
+</head>
+<body>
+<header>
+ <div><div class="brand">JEEVA CARDS</div><div class="tag">Wedding Studio · திருமண அழைப்பிதழ் வீடியோ</div></div>
+ <nav><a href="#styles">வீடியோ வகைகள்</a><a href="#create">உருவாக்குங்கள்</a><a href="#features">வசதிகள்</a></nav>
+</header>
+<div class="hero">
+ <h1>JEEVA CARDS</h1>
+ <h2>AI Wedding Invitation Video Studio</h2>
+ <p>உங்கள் திருமண அழைப்பை அழகான டிஜிட்டல் அனுபவமாக மாற்றுங்கள். பாரம்பரியம், 3D அழகு, சினிமா பாணி — ஒரே இடத்தில்.</p>
+ <a class="btn" href="#create">அழைப்பிதழ் உருவாக்கத் தொடங்குங்கள்</a>
+</div>
+<section id="styles">
+ <h2 class="section-title">Choose Your Wedding Style</h2>
+ <p class="sub">உங்கள் விருப்பமான அழைப்பிதழ் வடிவத்தைத் தேர்வு செய்யுங்கள்</p>
+ <div class="grid">
+  <article class="card"><div class="art temple">Traditional<br>Tamil Wedding</div><div class="card-body"><h3>பாரம்பரிய தமிழ் திருமணம்</h3><p>கோவில், மங்கள அலங்காரம், பாரம்பரிய நிறங்கள் கொண்ட வடிவம்.</p><button class="btn choose" data-style="Traditional Tamil Wedding">இந்த வடிவத்தைத் தேர்வு செய்க</button></div></article>
+  <article class="card"><div class="art palace">Luxury<br>3D Wedding</div><div class="card-body"><h3>ஆடம்பர 3D திருமணம்</h3><p>அரண்மனைத் தோற்றம், மலர் அலங்காரம், பிரம்மாண்ட காட்சி வடிவம்.</p><button class="btn choose" data-style="Luxury 3D Wedding">இந்த வடிவத்தைத் தேர்வு செய்க</button></div></article>
+  <article class="card"><div class="art cinema">AI<br>Cinematic</div><div class="card-body"><h3>AI சினிமாட்டிக் திருமணம்</h3><p>புகைப்படங்களை மையமாகக் கொண்ட சினிமா பாணி அழைப்பிதழ்.</p><button class="btn choose" data-style="AI Cinematic Wedding">இந்த வடிவத்தைத் தேர்வு செய்க</button></div></article>
+ </div>
+</section>
+<section id="create">
+ <h2 class="section-title">Create Your Invitation</h2><p class="sub">விவரங்களை உள்ளிடுங்கள் — பக்கத்திலேயே முன்னோட்டம் புதுப்பிக்கப்படும்.</p>
+ <div class="builder">
+  <form id="inviteForm">
+   <label>வீடியோ வகை / Style<select id="style"><option>Traditional Tamil Wedding</option><option>Luxury 3D Wedding</option><option>AI Cinematic Wedding</option></select></label>
+   <label>மணமகன் பெயர் / Groom name<input id="groom" placeholder="மணமகன் பெயர்"></label>
+   <label>மணமகள் பெயர் / Bride name<input id="bride" placeholder="மணமகள் பெயர்"></label>
+   <label>திருமண தேதி / Wedding date<input id="date" type="date"></label>
+   <label>நேரம் / Time<input id="time" type="time"></label>
+   <label>மண்டபம் மற்றும் ஊர் / Venue<input id="venue" placeholder="மண்டபம், ஊர்"></label>
+   <label>புகைப்படம் / Couple photo<input id="photo" type="file" accept="image/*"></label>
+   <button class="btn" type="button" id="whatsapp">WhatsApp மூலம் விசாரிக்கவும்</button>
+   <p class="note">குறிப்பு: இது ஆரம்ப இணையதள வடிவம். உண்மையான MP4 உருவாக்கம், AI அனிமேஷன், ஆன்லைன் கட்டணம் மற்றும் பாதுகாப்பான புகைப்பட சேமிப்பு ஆகியவை backend சேவைகளுடன் அடுத்த கட்டத்தில் இணைக்கப்பட வேண்டும்.</p>
+  </form>
+  <div class="preview" aria-live="polite">
+   <div>திருமண அழைப்பிதழ்</div><h3 id="pstyle">Traditional Tamil Wedding</h3>
+   <img id="pimg" alt="புகைப்பட முன்னோட்டம்" hidden>
+   <div class="names" id="pnames">மணமகன் & மணமகள்</div>
+   <div id="pdate">திருமண தேதி</div><p id="pvenue">மண்டபம், ஊர்</p><div>இனிதே வருக! நல்வாழ்த்துகள்!</div>
+  </div>
+ </div>
+</section>
+<section id="features">
+ <h2 class="section-title">JEEVA CARDS Features</h2><p class="sub">அடுத்த கட்டத்தில் இணைக்கத் திட்டமிடப்பட்டுள்ள வசதிகள்</p>
+ <div class="features"><div class="feature">தமிழ் + English</div><div class="feature">Live Preview</div><div class="feature">Photo Upload</div><div class="feature">MP4 Video Export*</div><div class="feature">Online Payment*</div><div class="feature">Worldwide Access*</div></div>
+ <p class="note">* இவை production backend, hosting, payment gateway மற்றும் video-rendering integration முடிந்த பிறகே செயல்படும்.</p>
+</section>
+<footer>© JEEVA CARDS Wedding Studio · உங்கள் மகிழ்ச்சியின் அழகான அழைப்பு</footer>
+<script>
+const $=id=>document.getElementById(id);
+function update(){
+ const g=$('groom').value.trim()||'மணமகன்', b=$('bride').value.trim()||'மணமகள்';
+ $('pstyle').textContent=$('style').value;
+ $('pnames').textContent=g+' ♥ '+b;
+ $('pdate').textContent=$('date').value?new Date($('date').value+'T00:00:00').toLocaleDateString('ta-IN',{day:'numeric',month:'long',year:'numeric'}):'திருமண தேதி';
+ $('pvenue').textContent=[$('time').value,$('venue').value].filter(Boolean).join(' · ')||'மண்டபம், ஊர்';
+}
+document.querySelectorAll('input,select').forEach(el=>el.addEventListener('input',update));
+document.querySelectorAll('.choose').forEach(btn=>btn.addEventListener('click',()=>{$('style').value=btn.dataset.style;update();location.hash='create'}));
+$('photo').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const img=$('pimg');img.src=URL.createObjectURL(f);img.hidden=false;});
+$('whatsapp').addEventListener('click',()=>alert('WhatsApp ஆர்டர் வசதியைச் செயல்படுத்த உரிமையாளரின் WhatsApp எண்ணை இணைக்க வேண்டும்.'));
+update();
+</script>
+</body></html>
