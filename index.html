@@ -2,6 +2,380 @@
 <html lang="ta">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>திருமண அழைப்பிதழ் | 3D Royal Temple</title>
+<link href="https://fonts.googleapis.com/css2?family=Arima:wght@500;700&family=Noto+Serif+Tamil:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --night: #0b0714;
+    --maroon: #4a0612;
+    --gold: #f2c14e;
+    --gold-light: #fff0b8;
+    --cream: #fbeccb;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%;
+    background: radial-gradient(circle at 50% 35%, #2b0f1b 0%, var(--night) 75%);
+    color: var(--cream);
+    font-family: 'Noto Serif Tamil', serif;
+    overflow: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Fullscreen 3D Canvas */
+  #scene-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    z-index: 1;
+  }
+
+  /* Loading Screen */
+  #loader {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: var(--night);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    transition: opacity 0.6s ease, visibility 0.6s ease;
+  }
+  #loader.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+  .spinner {
+    width: 48px; height: 48px;
+    border: 4px solid rgba(242,193,78,0.2);
+    border-top-color: var(--gold);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  #load-text { color: var(--gold-light); font-size: 0.95rem; }
+
+  /* Floating Overlay UI */
+  .overlay-top {
+    position: fixed;
+    top: max(18px, env(safe-area-inset-top));
+    left: 0; right: 0;
+    z-index: 10;
+    text-align: center;
+    pointer-events: none;
+    padding: 0 16px;
+  }
+  .invoc {
+    font-size: 0.9rem;
+    color: var(--gold-light);
+    letter-spacing: 1px;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.9);
+  }
+  h1 {
+    font-family: 'Arima', serif;
+    font-size: clamp(2rem, 8vw, 3.2rem);
+    background: linear-gradient(110deg, #b8841c 15%, #fff2bd 45%, #f2c14e 65%, #b8841c 90%);
+    background-size: 220% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: shine 4s linear infinite;
+    text-shadow: 0 4px 18px rgba(0,0,0,0.5);
+    line-height: 1.25;
+  }
+  @keyframes shine { to { background-position: -220% center; } }
+
+  .overlay-bottom {
+    position: fixed;
+    bottom: max(20px, env(safe-area-inset-bottom));
+    left: 0; right: 0;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 0 16px;
+    pointer-events: none;
+  }
+  .date-pill {
+    background: rgba(34, 4, 12, 0.78);
+    border: 1px solid rgba(242, 193, 78, 0.65);
+    backdrop-filter: blur(8px);
+    padding: 8px 18px;
+    border-radius: 30px;
+    font-size: 0.9rem;
+    color: var(--cream);
+    text-align: center;
+  }
+  .hint {
+    font-size: 0.78rem;
+    color: rgba(255, 240, 184, 0.8);
+    text-shadow: 0 1px 6px #000;
+  }
+  .btn-row {
+    display: flex;
+    gap: 10px;
+    pointer-events: auto;
+  }
+  button, a.btn {
+    font-family: 'Arima', serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--maroon);
+    background: linear-gradient(135deg, #fff0b8, #d99a26);
+    border: none;
+    border-radius: 30px;
+    padding: 10px 22px;
+    cursor: pointer;
+    text-decoration: none;
+    box-shadow: 0 4px 18px rgba(242,193,78,0.45);
+  }
+  button:active, a.btn:active { transform: scale(0.96); }
+
+  /* Error Box if temple.glb missing */
+  #error-box {
+    display: none;
+    position: fixed;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 60;
+    background: rgba(45, 5, 14, 0.95);
+    border: 1.5px solid var(--gold);
+    border-radius: 14px;
+    padding: 20px;
+    max-width: 90%;
+    width: 340px;
+    text-align: center;
+    font-size: 0.9rem;
+  }
+</style>
+</head>
+<body>
+
+<!-- Loading Indicator -->
+<div id="loader">
+  <div class="spinner"></div>
+  <div id="load-text">3D கோவில் திறக்கிறது... 0%</div>
+</div>
+
+<!-- Error Message -->
+<div id="error-box">
+  <p style="color:#f2c14e;font-weight:700;margin-bottom:8px;">temple.glb கோப்பு கிடைக்கவில்லை</p>
+  <p>உங்கள் GitHub ரெபாசிட்டரியில் <code>index.html</code> இருக்கும் அதே இடத்தில் <strong>temple.glb</strong> கோப்பு உள்ளதா எனச் சரிபார்க்கவும்.</p>
+</div>
+
+<!-- 3D Canvas -->
+<canvas id="scene-canvas"></canvas>
+
+<!-- Top Title Overlay -->
+<div class="overlay-top">
+  <div class="invoc">॥ ஸ்ரீ விநாயகர் துணை ॥</div>
+  <h1>Vikram &amp; Nila</h1>
+</div>
+
+<!-- Bottom Controls Overlay -->
+<div class="overlay-bottom">
+  <div class="date-pill">14 பிப்ரவரி 2027 · காலை 7:30 – 9:00</div>
+  <div class="btn-row">
+    <button id="blessBtn">🌸 ஆசிகள் பொழியுங்கள்</button>
+    <a class="btn" href="https://www.google.com/maps/search/?api=1&query=Sri+Meenakshi+Amman+Temple+Madurai" target="_blank" rel="noopener">📍 வழி</a>
+  </div>
+  <div class="hint">விரலால் தொட்டுச் சுழற்றவும் · Zoom செய்யவும்</div>
+</div>
+
+<!-- Three.js + GLTFLoader + OrbitControls -->
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+<script>
+const canvas = document.getElementById('scene-canvas');
+const loaderEl = document.getElementById('loader');
+const loadText = document.getElementById('load-text');
+const errorBox = document.getElementById('error-box');
+
+// 1. Renderer (High clarity on mobile)
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2.2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.25;
+
+// 2. Scene & Subtle Atmospheric Fog
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0x140812, 0.015);
+
+// 3. Camera
+const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 500);
+camera.position.set(0, 4, 14);
+
+// 4. OrbitControls (Touch rotate, zoom & smooth auto-rotate)
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.autoRotate = true;
+controls.autoRotateSpeed = 0.8;
+controls.maxPolarAngle = Math.PI / 2 - 0.02;
+controls.minDistance = 4;
+controls.maxDistance = 35;
+
+// 5. Bright Royal Temple Lighting
+// Soft sky & warm ground bounce light
+const hemiLight = new THREE.HemisphereLight(0xfff4d6, 0x5c2318, 1.4);
+scene.add(hemiLight);
+
+// Main Golden Sunlight / Key Light
+const dirLight = new THREE.DirectionalLight(0xffe1a8, 2.0);
+dirLight.position.set(10, 18, 12);
+scene.add(dirLight);
+
+// Rim / Back Light to highlight temple carvings
+const backLight = new THREE.DirectionalLight(0xffb347, 1.2);
+backLight.position.set(-12, 10, -14);
+scene.add(backLight);
+
+// Warm Temple Diya Point Light in front
+const diyaLight = new THREE.PointLight(0xffa73b, 2.5, 30);
+diyaLight.position.set(0, 3.5, 7);
+scene.add(diyaLight);
+
+// 6. Stars & Golden Dust Particles
+const starCount = 600;
+const starPositions = new Float32Array(starCount * 3);
+for (let i = 0; i < starCount * 3; i += 3) {
+  starPositions[i] = (Math.random() - 0.5) * 120;
+  starPositions[i + 1] = Math.random() * 50 + 2;
+  starPositions[i + 2] = (Math.random() - 0.5) * 120;
+}
+const starGeo = new THREE.BufferGeometry();
+starGeo.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+const starMat = new THREE.PointsMaterial({ color: 0xffe9a8, size: 0.35, transparent: true, opacity: 0.85 });
+scene.add(new THREE.Points(starGeo, starMat));
+
+// 7. Load temple.glb with Auto-Center & Auto-Scale
+const gltfLoader = new THREE.GLTFLoader();
+let templeModel = null;
+
+gltfLoader.load(
+  'temple.glb',
+  (gltf) => {
+    templeModel = gltf.scene;
+
+    // Auto-calculate size so ANY model fits nicely on screen
+    const box = new THREE.Box3().setFromObject(templeModel);
+    const size = box.getSize(new THREE.Vector3());
+    const center = box.getCenter(new THREE.Vector3());
+
+    const maxDim = Math.max(size.x, size.y, size.z);
+    const scale = 9.0 / (maxDim || 1);
+    templeModel.scale.setScalar(scale);
+
+    // Center the model at origin (resting on y = 0)
+    templeModel.position.x = -center.x * scale;
+    templeModel.position.y = -box.min.y * scale;
+    templeModel.position.z = -center.z * scale;
+
+    scene.add(templeModel);
+
+    // Point camera at the middle of the temple
+    controls.target.set(0, (size.y * scale) * 0.4, 0);
+    controls.update();
+
+    loaderEl.classList.add('hide');
+  },
+  (xhr) => {
+    if (xhr.total > 0) {
+      const pct = Math.min(100, Math.round((xhr.loaded / xhr.total) * 100));
+      loadText.textContent = `3D கோவில் திறக்கிறது... ${pct}%`;
+    }
+  },
+  (err) => {
+    console.error('Error loading temple.glb:', err);
+    loaderEl.classList.add('hide');
+    errorBox.style.display = 'block';
+  }
+);
+
+// 8. Golden Petal Shower Burst
+const petalCount = 220;
+const petalGeo = new THREE.CircleGeometry(0.14, 6);
+const petalMat = new THREE.MeshBasicMaterial({ color: 0xffc83d, side: THREE.DoubleSide });
+const petalsMesh = new THREE.InstancedMesh(petalGeo, petalMat, petalCount);
+petalsMesh.visible = false;
+scene.add(petalsMesh);
+
+const petalsData = [];
+const dummy = new THREE.Object3D();
+let burstActive = false;
+
+document.getElementById('blessBtn').addEventListener('click', () => {
+  petalsData.length = 0;
+  for (let i = 0; i < petalCount; i++) {
+    petalsData.push({
+      x: (Math.random() - 0.5) * 12,
+      y: 8 + Math.random() * 6,
+      z: (Math.random() - 0.5) * 12,
+      vy: -(1.5 + Math.random() * 2.5),
+      vx: (Math.random() - 0.5) * 1.2,
+      r: Math.random() * Math.PI * 2
+    });
+  }
+  petalsMesh.visible = true;
+  burstActive = true;
+});
+
+// 9. Resize Handler
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+// 10. Animation Loop
+const clock = new THREE.Clock();
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const t = clock.elapsedTime;
+
+  // Flicker diya warm light gently
+  diyaLight.intensity = 2.4 + Math.sin(t * 6) * 0.25 + Math.sin(t * 11) * 0.15;
+
+  // Animate petals falling
+  if (burstActive) {
+    let alive = false;
+    for (let i = 0; i < petalCount; i++) {
+      const p = petalsData[i];
+      p.y += p.vy * dt;
+      p.x += Math.sin(t * 2 + i) * dt * 0.6;
+      p.r += dt * 3;
+      if (p.y > -2) alive = true;
+      dummy.position.set(p.x, p.y, p.z);
+      dummy.rotation.set(p.r, p.r * 0.7, i);
+      dummy.updateMatrix();
+      petalsMesh.setMatrixAt(i, dummy.matrix);
+    }
+    petalsMesh.instanceMatrix.needsUpdate = true;
+    if (!alive) {
+      burstActive = false;
+      petalsMesh.visible = false;
+    }
+  }
+
+  controls.update();
+  renderer.render(scene, camera);
+}
+animate();
+</script>
+</body>
+</html>
+<!doctype html>
+<html lang="ta">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#4b071d">
 <title>JEEVA CARDS | Wedding Studio</title>
